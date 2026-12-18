@@ -1,0 +1,1 @@
+{"name":"transit-replay","private":true,"type":"module","scripts":{"build":"tsc","test":"npm run build && node --test tests/*.test.mjs"},"devDependencies":{"typescript":"5.8.3"}}
