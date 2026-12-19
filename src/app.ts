@@ -1,7 +1,8 @@
 import {routes,clock,active,metrics} from './model.js';
 const $=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const slider=$<HTMLInputElement>('time'),filter=$<HTMLSelectElement>('route'),mode=$<HTMLInputElement>('sim'),play=$<HTMLButtonElement>('play');
-let timer:number|undefined, station='Junction';
+const stationSelect=$<HTMLSelectElement>('station-select');
+let timer:number|undefined, station='Junction', stationOptionsKey='';
 const stops:Record<string,string[]>={A:['Harbor','Junction','Museum','East Pier'],B:['North Bank','Junction','Glasshouse','Gardens']};
 const colors:Record<string,string>={A:'#66e8cd',B:'#ffb382'};
 const names=[...new Set(Object.values(stops).flat())];
@@ -25,6 +26,14 @@ function render(){
  const selected=routes.filter(r=>filter.value==='all'||r.id===filter.value);
  const available=names.filter(n=>selected.some(r=>stops[r.id].includes(n)));
  if(!available.includes(station)&&available.length) station=available.includes('Junction')?'Junction':available[0];
+ const availableKey=available.join('|');
+ if(availableKey!==stationOptionsKey){
+  stationOptionsKey=availableKey;
+  const options=available.map(name=>new Option(name,name));
+  stationSelect.replaceChildren(...(options.length?options:[new Option('No stations','')]));
+  stationSelect.disabled=!available.length;
+ }
+ if(available.length && stationSelect.value!==station)stationSelect.value=station;
  document.querySelectorAll<SVGElement>('[data-line]').forEach(e=>e.classList.toggle('off',!selected.some(r=>r.id===e.dataset.line)));
  document.querySelectorAll<SVGGElement>('[data-stop]').forEach(e=>{e.classList.toggle('off',!available.includes(e.dataset.stop!));e.setAttribute('aria-pressed',String(e.dataset.stop===station));});
  let count=0;
@@ -47,6 +56,7 @@ function render(){
 function stop(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;play.textContent='▶ Play';play.setAttribute('aria-pressed','false');}
 play.addEventListener('click',()=>{if(timer!==undefined){stop();return;}if(Number(slider.value)>=Number(slider.max))slider.value=slider.min;play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');render();timer=window.setInterval(()=>{slider.value=String(Number(slider.value)+1);render();if(slider.value===slider.max)stop();},300);});
 $('reset').addEventListener('click',()=>{stop();slider.value='1380';filter.value='all';mode.checked=true;station='Junction';render();});
+stationSelect.addEventListener('change',()=>{station=stationSelect.value;render()});
 [slider,filter,mode].forEach(e=>e.addEventListener('input',render));
 document.querySelectorAll('[data-time]').forEach(button=>button.addEventListener('click',()=>{stop();slider.value=button.getAttribute('data-time')||slider.min;render();}));
 renderRoutes();render();

@@ -5,10 +5,10 @@ A no-backend TypeScript railway replay by Bhavya Joshi. All geography, schedules
 ## Try it in 20 seconds
 
 1. Open [the demo](https://bhavyajoshi0321-dev.github.io/transit-replay/) and select **Past midnight**.
-2. Select **Junction** on the map. The departure board shows the Harbor line's 00:10 planned departure slipping to 00:17 in the simulation.
+2. Select **Junction** on the map or in the station menu. The departure board shows the Harbor line's 00:10 planned departure slipping to 00:17 in the simulation.
 3. Press Play or move the timeline to follow the trains. Switch off simulated delays to see the planned movement instead.
 
-The map stations are keyboard-accessible; the timeline also supports arrow keys, Home, and End. Times after midnight explicitly stay on the previous service day's clock as **+1 day**.
+The map stations and the matching station menu are keyboard-accessible; the timeline also supports arrow keys, Home, and End. Times after midnight explicitly stay on the previous service day's clock as **+1 day**.
 
 ## Run and test
 

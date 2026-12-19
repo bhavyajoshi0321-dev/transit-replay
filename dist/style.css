@@ -5,3 +5,11 @@
 .dock{grid-template-columns:145px minmax(0,1fr) 97px auto}.map-next{display:none}
 @media(max-width:760px){.station text{font-size:15px}.map-next{display:block;background:#222e34;border-top:1px solid #394956;padding:5px 9px;font:750 11px/1.4 ui-monospace,monospace;color:#ffdf99}.dock{grid-template-columns:106px minmax(0,1fr) 68px auto}}
 @media(max-width:440px){.dock{grid-template-columns:1fr 80px auto;row-gap:1px}.timeline{grid-row:2;grid-column:1/-1}.timeline input{min-height:22px}.ticks{font-size:9px}}
+
+/* The station rail gives the map an equivalent native touch/keyboard target. */
+.map-next{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;padding:3px 14px;background:#222e34;border-top:1px solid #394956;color:#ffdf99;font:750 12px/1.4 ui-monospace,monospace}
+.station-picker{display:flex;align-items:center;gap:8px}
+.station-picker label{color:#c5d1d2;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.station-picker select{min-width:120px;min-height:44px;border:1px solid #58707d;background:#17212a;padding:4px 6px}
+.station-picker select:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:760px){.map-next{padding:2px 8px;font-size:10px}.station-picker{gap:5px}.station-picker select{min-width:0;font-size:12px}.mapframe{height:clamp(216px,65vw,317px)}}

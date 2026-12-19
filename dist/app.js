@@ -1,7 +1,8 @@
 import { routes, clock, active, metrics } from './model.js';
 const $ = (id) => document.getElementById(id);
 const slider = $('time'), filter = $('route'), mode = $('sim'), play = $('play');
-let timer, station = 'Junction';
+const stationSelect = $('station-select');
+let timer, station = 'Junction', stationOptionsKey = '';
 const stops = { A: ['Harbor', 'Junction', 'Museum', 'East Pier'], B: ['North Bank', 'Junction', 'Glasshouse', 'Gardens'] };
 const colors = { A: '#66e8cd', B: '#ffb382' };
 const names = [...new Set(Object.values(stops).flat())];
@@ -35,6 +36,15 @@ function render() {
     const available = names.filter(n => selected.some(r => stops[r.id].includes(n)));
     if (!available.includes(station) && available.length)
         station = available.includes('Junction') ? 'Junction' : available[0];
+    const availableKey = available.join('|');
+    if (availableKey !== stationOptionsKey) {
+        stationOptionsKey = availableKey;
+        const options = available.map(name => new Option(name, name));
+        stationSelect.replaceChildren(...(options.length ? options : [new Option('No stations', '')]));
+        stationSelect.disabled = !available.length;
+    }
+    if (available.length && stationSelect.value !== station)
+        stationSelect.value = station;
     document.querySelectorAll('[data-line]').forEach(e => e.classList.toggle('off', !selected.some(r => r.id === e.dataset.line)));
     document.querySelectorAll('[data-stop]').forEach(e => { e.classList.toggle('off', !available.includes(e.dataset.stop)); e.setAttribute('aria-pressed', String(e.dataset.stop === station)); });
     let count = 0;
@@ -65,6 +75,7 @@ play.addEventListener('click', () => { if (timer !== undefined) {
     slider.value = slider.min; play.textContent = 'Ⅱ Pause'; play.setAttribute('aria-pressed', 'true'); render(); timer = window.setInterval(() => { slider.value = String(Number(slider.value) + 1); render(); if (slider.value === slider.max)
     stop(); }, 300); });
 $('reset').addEventListener('click', () => { stop(); slider.value = '1380'; filter.value = 'all'; mode.checked = true; station = 'Junction'; render(); });
+stationSelect.addEventListener('change', () => { station = stationSelect.value; render(); });
 [slider, filter, mode].forEach(e => e.addEventListener('input', render));
 document.querySelectorAll('[data-time]').forEach(button => button.addEventListener('click', () => { stop(); slider.value = button.getAttribute('data-time') || slider.min; render(); }));
 renderRoutes();

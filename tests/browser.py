@@ -26,14 +26,23 @@ with sync_playwright() as p:
         else:
             harbor.tap()
         expect(page.locator("#station")).to_have_text("Harbor")
+        picker=page.get_by_role("combobox",name="Station",exact=True)
+        expect(picker).to_have_value("Harbor")
+        picker.select_option("East Pier")
+        expect(page.get_by_role("button",name="East Pier departures")).to_have_attribute("aria-pressed","true")
+        expect(page.locator("#station")).to_have_text("East Pier")
+        picker.select_option("Harbor")
         if width<500:
             expect(page.locator("#map-next")).to_contain_text("Harbor")
         expect(page.locator("#departures").get_by_role("row").first).to_contain_text("00:07")
         page.get_by_role("combobox",name="Focus route").select_option("B")
         expect(harbor).to_be_hidden()
         expect(page.locator("#station")).to_have_text("Junction")
+        expect(picker).to_have_value("Junction")
+        assert "Harbor" not in picker.locator("option").all_text_contents()
         page.get_by_role("combobox",name="Focus route").select_option("none")
         expect(page.locator("#status")).to_have_text("No routes selected")
+        expect(picker).to_be_disabled()
         page.get_by_role("button",name="Reset").click()
         expect(page.locator("#clock")).to_have_text("23:00")
         page.get_by_role("button",name="Play").click()
@@ -46,7 +55,7 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Past midnight").click()
         page.locator("h1").click()
         if shots:
-            page.screenshot(path=str(Path(shots) / f"transit-review-{width}.png"),full_page=True)
+            page.screenshot(path=str(Path(shots) / f"transit-polish-{width}.png"),full_page=True)
         assert not errors,errors
         print(f"PASS {width}x{height}: above-fold controls, no overflow, station, route filter, empty state, reset, playback, midnight")
         page.close()
