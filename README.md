@@ -1,11 +1,22 @@
 # Transit Replay
-A static TypeScript transit schedule explorer for Bhavya Joshi. All routes, geography, schedules and delays are original fictional fixtures, not real transit data or live tracking. Positions use equal-time interpolation between schematic stops; simulated delays shift departure times without changing trip duration. Headways are mean consecutive departure gaps across the fixture, not observed service reliability.
 
-## Run
-Serve `dist/` using `python -m http.server 8000 --directory dist` and open http://localhost:8000. No network dependencies at runtime. To rebuild: `npm install && npm test` (Node 22). Deploy the `dist` directory to any static host; no environment variables needed.
+A no-backend TypeScript railway replay by Bhavya Joshi. All geography, schedules and delays are synthetic. This is a simulation, not live tracking.
 
-## Controls
-Use the timeline slider (arrow keys, Home, End), play/pause, route selector, delay toggle and reset. Times after midnight retain the original service day with a +1 day label. Select No routes to inspect the empty state.
+## Try it in 20 seconds
 
-## Tests
-`npm test` compiles TypeScript and runs model tests. Optional browser checks: install Python Playwright and Chromium, serve dist on port 8765, then run `python tests/browser.py`. The local model tests passed (3/3); browser navigation was blocked by the execution environment, so browser checks are unverified. CI configuration is included but has not run remotely.
+1. Open [the demo](https://bhavyajoshi0321-dev.github.io/transit-replay/) and select **Past midnight**.
+2. Select **Junction** on the map. The departure board shows the Harbor line's 00:10 planned departure slipping to 00:17 in the simulation.
+3. Press Play or move the timeline to follow the trains. Switch off simulated delays to see the planned movement instead.
+
+The map stations are keyboard-accessible; the timeline also supports arrow keys, Home, and End. Times after midnight explicitly stay on the previous service day's clock as **+1 day**.
+
+## Run and test
+
+- `npm ci && npm test` builds TypeScript and checks interpolation, after-midnight service time, empty service, and delay math.
+- `python -m http.server 8000 --directory docs` serves the GitHub Pages build. No runtime network dependencies.
+- Browser tests: install Python Playwright and its Chromium (`pip install playwright`, then `python -m playwright install chromium`), then run `python tests/browser.py`. The test runs its own local server and checks core interactions at desktop and mobile widths. Set `TRANSIT_BROWSER=chrome` to use installed Chrome.
+- Copy updated files from `dist/` into `docs/` when shipping to GitHub Pages.
+
+## Model and tradeoffs
+
+The fixture interpolates equal time between schematic stations, not transit-grade GPS distances. Injected delays shift the origin time without changing trip duration. Headways are mean gaps across this fixture and are not observed service reliability. The full-timetable comparison is collapsed so the map and departure board stay the first task.
